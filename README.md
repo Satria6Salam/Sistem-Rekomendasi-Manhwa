@@ -24,16 +24,20 @@ Dataset: [Manhwa dataset oleh crxxom (Kaggle)](https://www.kaggle.com/datasets/c
 | `rekomendasi/recommender.py` | Inti sistem: pra-pemrosesan, vektor, Cosine, Euclidean |
 | `web.py` | Tampilan web (HTML) di browser |
 | `rekomendasi/tampilan_html.py` | Pembuat halaman HTML hasil rekomendasi |
+| `rekomendasi/halaman_web.py` | Halaman akun, favorit, detail, gabung judul, admin |
+| `rekomendasi/database.py` | Penyimpanan SQLite |
 | `main.py` | Program terminal, bisa menyimpan hasil ke file HTML |
 | `bot_discord.py` | Bot Discord seperti di artikel |
 | `data/manhwa_mal.csv` | Dataset dari Kaggle |
 | `requirements.txt` | Daftar pustaka Python |
 | `.env.example` | Contoh tempat menaruh token bot |
 
+Cara tercepat membuka web: klik dua kali **JALANKAN WEB.bat**. Perintah `python ...` di bawah dijalankan dari dalam folder `1_Program`; nama berkas di tabel juga mengacu ke folder itu.
+
 ## Instalasi
 
 ```bash
-cd "D:\Sistem Rekomendasi Manhwa"
+cd "D:\Sistem Rekomendasi Manhwa\1_Program"
 pip install -r requirements.txt
 ```
 
@@ -58,6 +62,24 @@ python main.py "Solo Leveling" --metode keduanya --html
 ```
 
 File `hasil_rekomendasi.html` dibuat di folder ini dan langsung dibuka di browser. Nama file bisa diganti: `--html solo_leveling.html`.
+
+## Fitur web
+
+Fitur-fitur ini pengembangan tambahan di luar artikel.
+
+1. Daftar, masuk, dan keluar (password diulang saat daftar, opsi tetap masuk 30 hari, 5 kali salah ditahan 1 menit). **Akun pertama yang didaftarkan menjadi admin**, jadi daftarkan akunmu sendiri lebih dulu.
+2. Riwayat pencarian.
+3. Favorit, termasuk rekomendasi dari daftar favorit.
+4. Tambah dan ubah data manhwa (khusus admin, menu **Kelola data**). Vektor dihitung ulang otomatis.
+5. Filter genre dan status.
+6. Jumlah rekomendasi (1-20).
+7. Saran judul saat mengetik.
+8. Halaman detail manhwa.
+9. Tombol **Cari yang mirip**.
+10. Rekomendasi dari 2-5 judul sekaligus (rata-rata vektor).
+11. Tombol suka / tidak suka; rekapnya per metode ada di **Kelola data**.
+
+Data web disimpan di `data/manhwa.db` (SQLite, dibuat otomatis dari CSV). Menghapus berkas itu mengembalikan data ke awal, termasuk menghapus semua akun. Program terminal dan bot Discord tetap membaca CSV, sehingga manhwa yang ditambahkan lewat web hanya muncul di web.
 
 ## Menjalankan di terminal
 
@@ -102,13 +124,13 @@ Perintah di Discord:
 
 | No | Cosine Similarity | Skor | Euclidean Distance | Jarak |
 | --- | --- | --- | --- | --- |
-| 1 | Murim Login | 0,358 | Parrot Blade | 12,21 |
-| 2 | The Creator Is on Hiatus | 0,289 | The Golden Age | 12,41 |
-| 3 | The Breaker | 0,282 | Ascalon | 12,53 |
-| 4 | The Dungeon Cleaning Life of a Once Genius Hunter | 0,281 | Phalene | 12,57 |
-| 5 | Parrot Blade | 0,279 | I Know What He Is | 12,61 |
+| 1 | Murim Login | 0,343 | Parrot Blade | 12,04 |
+| 2 | The Creator Is on Hiatus | 0,281 | The Golden Age | 12,25 |
+| 3 | The Dungeon Cleaning Life of a Once Genius Hunter | 0,274 | Ascalon | 12,37 |
+| 4 | Limit Breaker | 0,261 | Nine Tales | 12,37 |
+| 5 | Auto Hunting With My Clones | 0,253 | Ilya | 12,41 |
 
-Hasil Cosine didominasi manhwa action-fantasy bertema hunter dan dungeon. Euclidean memasukkan judul bergenre romance dan comedy karena terpengaruh panjang sinopsis. Ini sejalan dengan temuan artikel bahwa Cosine lebih disukai.
+Pada 100 judul terpopuler, rekomendasi Cosine rata-rata memuat 54,8% genre judul favorit, Euclidean 43,7%. Angka ini hanya indikasi, karena genre juga menjadi fitur.
 
 ## Perbedaan dengan artikel
 
@@ -120,15 +142,16 @@ Hasil Cosine didominasi manhwa action-fantasy bertema hunter dan dungeon. Euclid
 
 ```
 Sistem Rekomendasi Manhwa/
-├── main.py              antarmuka terminal
-├── web.py               server web lokal (port 8765)
-├── bot_discord.py       bot Discord
-├── rekomendasi/         inti program
-│   ├── recommender.py   pra-pemrosesan, Cosine, Euclidean
-│   └── tampilan_html.py pembuat halaman HTML
-├── data/                dataset manhwa_mal.csv
-├── Dokumen/             dokumen spesifikasi program (.docx dan .pdf)
-├── Presentasi/          PPT program
-├── requirements.txt     daftar pustaka Python
-└── .env.example         contoh pengaturan token bot
+├── JALANKAN WEB.bat      klik dua kali untuk membuka web
+├── README.md             penjelasan ini
+├── 1_Program/            semua kode
+│   ├── web.py            web (port 8765)
+│   ├── main.py           terminal
+│   ├── bot_discord.py    bot Discord
+│   ├── rekomendasi/      inti program
+│   └── data/             dataset CSV dan database web
+├── 2_Dokumen/
+│   ├── PDF (untuk dikumpulkan)/
+│   └── Word (bisa diedit)/
+└── 3_Presentasi/         PPT program
 ```

@@ -29,6 +29,7 @@ import pandas as pd
 from nltk.stem import PorterStemmer
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, CountVectorizer, TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity, euclidean_distances
+from sklearn.preprocessing import normalize
 
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "manhwa_mal.csv"
 FEATURES = ["title", "genres", "synopsis", "authors"]
@@ -101,8 +102,8 @@ class ManhwaRecommender:
     weighting: "tf" (frekuensi kata, default) atau "tfidf".
     """
 
-    def __init__(self, data_path: str | Path = DATA_PATH, weighting: str = "tf"):
-        df = pd.read_csv(data_path)
+    def __init__(self, data_path: str | Path = DATA_PATH, weighting: str = "tf", df=None):
+        df = pd.read_csv(data_path) if df is None else df.copy()
         df = df.drop(columns=[c for c in df.columns if c.startswith("Unnamed")])
         # judul ganda dibuang supaya tidak muncul dua kali di rekomendasi
         df = df.drop_duplicates(subset="title", keep="first").reset_index(drop=True)
@@ -157,7 +158,8 @@ class ManhwaRecommender:
         anggota = pd.to_numeric(self.df["members"].astype(str).str.replace(",", ""), errors="coerce")
         return self.df.loc[anggota.nlargest(n).index, "title"].tolist()
 
-    def rekomendasi(self, judul: str, metode: str = "cosine", top_n: int = 5):
+    def rekomendasi(self, judul: str, metode: str = "cosine", top_n: int = 5,
+                    genre: str = "", status: str = ""):
         """Kembalikan (judul_masukan, daftar Rekomendasi) atau (None, []) jika tidak ketemu.
 
         metode: "cosine"    -> skor 0..1, makin BESAR makin mirip
@@ -166,7 +168,23 @@ class ManhwaRecommender:
         idx = self.cari_judul(judul)
         if idx is None:
             return None, []
-        vektor = self.matrix[idx]
+        return self.df.at[idx, "title"], self.rekomendasi_dari([idx], metode, top_n, genre, status)
+
+    def rekomendasi_dari(self, daftar_idx: list[int], metode: str = "cosine", top_n: int = 5,
+                         genre: str = "", status: str = "") -> list[Rekomendasi]:
+        """Rekomendasi dari satu atau beberapa manhwa sekaligus.
+
+        Beberapa judul digabung menjadi satu "vektor selera" (rata-rata). Untuk
+        Cosine, tiap vektor disamakan panjangnya dulu agar sinopsis panjang tidak
+        mendominasi. genre/status menyaring hasil.
+        """
+        pilihan = self.matrix[daftar_idx].astype(float)
+        if len(daftar_idx) == 1:
+            vektor = pilihan
+        else:
+            if metode == "cosine":
+                pilihan = normalize(pilihan)
+            vektor = np.asarray(pilihan.mean(axis=0))
 
         if metode == "cosine":
             skor = cosine_similarity(vektor, self.matrix).ravel()
@@ -179,11 +197,15 @@ class ManhwaRecommender:
 
         hasil = []
         for i in urutan:
-            if i == idx:
+            if i in daftar_idx:
                 continue  # manhwa masukan tidak direkomendasikan ke dirinya sendiri
             row = self.df.iloc[i]
+            if genre and genre not in [g.strip() for g in row["genres"].split(",")]:
+                continue
+            if status and row["status"] != status:
+                continue
             hasil.append(Rekomendasi(len(hasil) + 1, row["title"], float(skor[i]),
                                      row["genres"], row["status"], row["authors"], int(i)))
             if len(hasil) == top_n:
                 break
-        return self.df.at[idx, "title"], hasil
+        return hasil

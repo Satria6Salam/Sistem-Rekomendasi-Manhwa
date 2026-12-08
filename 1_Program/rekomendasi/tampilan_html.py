@@ -40,7 +40,8 @@ a{color:var(--brand)}
 /* search */
 .search{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
   padding:18px;margin-top:-60px;position:relative}
-.search form{display:grid;grid-template-columns:1fr 210px 90px auto;gap:12px;align-items:end}
+.search form{display:grid;grid-template-columns:1fr 190px 90px;gap:12px;align-items:end}
+.search form button{grid-column:1/-1}
 label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
 .field{position:relative}
 .field svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
@@ -56,6 +57,30 @@ button[disabled]{opacity:.7;cursor:wait}
 .chip{display:inline-block;text-decoration:none;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);
   border-radius:999px;padding:4px 11px;font-size:13px}
 .chip:hover{border-color:var(--brand);color:var(--brand)}
+/* menu, saran, tombol aksi, formulir */
+.menu{background:var(--hero);border-bottom:1px solid rgba(255,255,255,.12)}
+.menu .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding-top:10px;padding-bottom:10px}
+.menu a,.menu span{color:var(--hero-ink);text-decoration:none;font-size:14px;font-weight:600}
+.menu a:hover{text-decoration:underline}
+.menu .kanan{margin-left:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.menu form{margin:0}
+.menu button{padding:6px 12px;font-size:13px}
+.saran{position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--surface);border:1px solid var(--line);
+  border-radius:10px;box-shadow:var(--shadow);max-height:280px;overflow:auto;margin-top:4px}
+.saran div{padding:9px 12px;cursor:pointer;font-size:14px}
+.saran div:hover,.saran div.on{background:var(--brand-soft);color:var(--brand)}
+.aksi{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.aksi form{margin:0}
+.btn{display:inline-block;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);text-decoration:none}
+.btn.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.box{padding:20px;margin-top:20px}
+.box h2{margin:0 0 12px}
+.form{display:grid;gap:12px;max-width:560px}
+textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  padding:11px 12px;width:100%;min-height:150px}
+.list .baris{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  border-top:1px solid var(--line);padding:12px 0}
 /* sections */
 .section-title{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:30px 0 12px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
@@ -130,6 +155,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:36px 0}
 @media (max-width:860px){
   .search form{grid-template-columns:1fr 1fr}
   .search form .f-judul{grid-column:1/-1}
+  .menu{gap:10px}
   .search form button{grid-column:1/-1}
   .cols{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr 1fr}
@@ -143,6 +169,71 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:36px 0}
   .score .meter{flex:1}
   th{width:auto}
 }
+"""
+
+CSS += """
+/* ===== penyempurnaan tampilan ===== */
+html{scroll-behavior:smooth}
+.menu{position:sticky;top:0;z-index:30;backdrop-filter:blur(8px)}
+.menu .wrap{gap:6px}
+.menu a{padding:7px 12px;border-radius:999px;transition:background .15s}
+.menu a:hover{background:rgba(255,255,255,.1);text-decoration:none}
+.menu a.aktif{background:rgba(255,255,255,.18)}
+.menu .merek{font-weight:800;font-size:16px;padding-left:0;margin-right:8px;display:flex;gap:8px;align-items:center}
+.menu .merek i,.avatar{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;
+  background:linear-gradient(135deg,#7a6bff,#e2574c);color:#fff;font-style:normal;font-size:13px;font-weight:800}
+.avatar{border-radius:50%}
+.menu a.daftar{background:var(--brand);color:var(--brand-ink)}
+.hero{background:radial-gradient(900px 400px at 85% -10%,rgba(122,107,255,.35),transparent),
+  radial-gradient(600px 300px at 0% 110%,rgba(226,87,76,.22),transparent),var(--hero)}
+.hero.kecil{padding:22px 0 76px}
+.hero.kecil p,.hero.kecil .stats{display:none}
+.hero.kecil h1{font-size:24px;margin-bottom:0}
+button,.btn{transition:transform .1s,filter .15s,border-color .15s;cursor:pointer}
+button:active,.btn:active{transform:scale(.96)}
+.btn:hover{border-color:var(--brand)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.item,.list .baris{transition:background .15s}
+.item:hover{background:var(--surface-2)}
+.box{padding:24px}
+/* halaman masuk dan daftar */
+.auth{display:grid;grid-template-columns:1fr 1fr;max-width:880px;margin:40px auto;overflow:hidden}
+.auth .info{padding:36px;color:#fff;background:linear-gradient(150deg,#4b44c9,#2a2470 60%,#7a2f5f)}
+.auth .info h2{margin:0 0 8px;font-size:26px;line-height:1.2}
+.auth .info p{margin:0 0 20px;opacity:.85}
+.auth .info ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.auth .info li::before{content:"✓";display:inline-block;width:22px;height:22px;margin-right:10px;border-radius:50%;
+  background:rgba(255,255,255,.18);text-align:center;line-height:22px;font-size:12px}
+.auth .isi{padding:32px}
+.tab{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface-2);border-radius:12px;margin-bottom:22px}
+.tab a{text-align:center;padding:8px;border-radius:9px;text-decoration:none;color:var(--muted);font-weight:700;font-size:14px}
+.tab a.aktif{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.sandi{position:relative}
+.sandi input{padding-right:84px}
+.sandi button{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:5px 10px;font-size:12px;
+  background:var(--surface-2);color:var(--muted)}
+.sandi button:active{transform:translateY(-50%)}
+.petunjuk{font-size:12.5px;color:var(--muted);margin-top:5px;min-height:18px}
+.petunjuk.baik{color:var(--good)} .petunjuk.buruk{color:var(--accent)}
+.kuat{height:5px;border-radius:3px;background:var(--surface-2);margin-top:8px;overflow:hidden}
+.kuat i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+.cek{display:flex;gap:8px;align-items:center;font-weight:400;font-size:14px;margin:0}
+.cek input{width:auto}
+.galat{padding:10px 14px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:14px;margin:0 0 16px}
+.kosong{text-align:center;padding:34px 10px;color:var(--muted)}
+.kosong b{display:block;font-size:40px;margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);
+  padding:11px 18px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:opacity .4s}
+@media (max-width:720px){
+  .auth{grid-template-columns:1fr;margin:20px auto}
+  .auth .info{padding:24px} .auth .info ul{display:none} .auth .info p{margin:0}
+  .auth .isi{padding:22px}
+  .menu .wrap{white-space:nowrap;gap:4px}
+  .menu .merek{order:-3} .menu .kanan{order:-2;gap:8px} .menu .wrap::after{content:"";order:-1;flex-basis:100%}
+  .menu a{padding:5px 8px;font-size:13px}
+  .menu .halo{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 """
 
 SEARCH_ICON = ('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
@@ -174,12 +265,13 @@ def _inisial(judul: str) -> str:
     return "".join(k[0] for k in kata[:2]).upper() or "?"
 
 
-def _link(judul: str, metode: str, top: int) -> str:
-    return f"/?judul={quote_plus(judul)}&metode={metode}&top={top}"
+def _link(judul: str, metode: str, top: int, genre: str = "", status: str = "") -> str:
+    ekor = (f"&genre={quote_plus(genre)}" if genre else "") + (f"&status={quote_plus(status)}" if status else "")
+    return f"/?judul={quote_plus(judul)}&metode={metode}&top={top}{ekor}"
 
 
-def _kolom(model, idx_asal, judul, metode, top, genre_asal, judul_lain) -> tuple[str, list[str]]:
-    _, hasil = model.rekomendasi(judul, metode, top)
+def _kolom(model, idx_asal, judul, metode, top, genre_asal, judul_lain, saring=("", ""), aksi=None):
+    _, hasil = model.rekomendasi(judul, metode, top, *saring)
     cos = metode == "cosine"
     jml_genre = []
     if hasil:
@@ -208,7 +300,7 @@ def _kolom(model, idx_asal, judul, metode, top, genre_asal, judul_lain) -> tuple
             f'{escape(r.judul)}</a></h4>'
             f'<div class="row">{_status(r.status)}{_pills(_genres(r.genre), genre_asal)}{juga}</div>'
             f'<div class="why"><b>Mengapa direkomendasikan?</b> {alasan}, dan sama-sama sering memakai kata: '
-            f'{kata_html}</div></div>'
+            f'{kata_html}</div>{aksi(r.indeks, metode) if aksi else ""}</div>'
             f'<div class="score"><b>{angka}</b><small>{satuan}</small>'
             f'<div class="meter"><i style="width:{lebar:.0f}%"></i></div></div></div>'
         )
@@ -234,12 +326,12 @@ def _k(x: float, n: int = 1) -> str:
     return f"{x:.{n}f}".replace(".", ",")
 
 
-def _grafik(model, judul, metodes, top) -> str:
+def _grafik(model, judul, metodes, top, saring=("", "")) -> str:
     """Visualisasi geometris: sudut antar-vektor (Cosine) dan jarak titik (Euclidean)."""
     import math
     panel = []
     for m in metodes:
-        nama_q, hasil = model.rekomendasi(judul, m, top)
+        nama_q, hasil = model.rekomendasi(judul, m, top, *saring)
         if not hasil:
             continue
         cos = m == "cosine"
@@ -368,9 +460,92 @@ def _cara_kerja() -> str:
     return f'<div class="section-title">Cara kerja</div><div class="steps">{kartu}</div>'
 
 
+STATUS_URUT = ["Finished", "Publishing", "On Hiatus", "Discontinued"]
+
+
+def _filter(model, genre: str, status: str) -> str:
+    semua = sorted({g for gs in model.df["genres"] for g in _genres(gs)})
+    og = "".join(f'<option{" selected" if g == genre else ""}>{escape(g)}</option>' for g in semua)
+    ada = [s for s in STATUS_URUT if s in set(model.df["status"])]
+    os_ = "".join(f'<option value="{s}"{" selected" if s == status else ""}>{STATUS_ID[s]}</option>' for s in ada)
+    return (f'<div><label for="genre">Genre</label><select id="genre" name="genre">'
+            f'<option value="">Semua genre</option>{og}</select></div>'
+            f'<div><label for="status">Status</label><select id="status" name="status">'
+            f'<option value="">Semua status</option>{os_}</select></div>')
+
+
+# Saran judul saat mengetik. Judul diambil dari /api/saran milik web.py.
+SKRIP = """<script>
+document.querySelectorAll('input[data-saran]').forEach(function(inp){
+  var box=document.createElement('div');box.className='saran';box.hidden=true;
+  inp.parentNode.appendChild(box);var t,aktif=-1;
+  function pilih(v){inp.value=v;box.hidden=true;}
+  inp.addEventListener('input',function(){
+    clearTimeout(t);var q=inp.value.trim();
+    if(q.length<2){box.hidden=true;return;}
+    t=setTimeout(function(){fetch('/api/saran?q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(a){
+      if(inp.value.trim()!==q)return;box.innerHTML='';aktif=-1;
+      a.forEach(function(j){var d=document.createElement('div');d.textContent=j;
+        d.addEventListener('mousedown',function(e){e.preventDefault();pilih(j)});box.appendChild(d)});
+      box.hidden=!a.length;}).catch(function(){})},150);});
+  inp.addEventListener('keydown',function(e){
+    if(box.hidden)return;var d=box.children;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();
+      aktif=(aktif+(e.key==='ArrowDown'?1:-1)+d.length)%d.length;
+      for(var i=0;i<d.length;i++)d[i].classList.toggle('on',i===aktif);}
+    else if(e.key==='Enter'&&aktif>=0){e.preventDefault();pilih(d[aktif].textContent);}
+    else if(e.key==='Escape'){box.hidden=true;}});
+  inp.addEventListener('blur',function(){box.hidden=true});
+});
+</script>"""
+
+
+SKRIP += """<script>
+(function(){
+  var simpan=function(k,v){try{sessionStorage.setItem(k,v)}catch(e){}};
+  var ambil=function(k){try{var v=sessionStorage.getItem(k);sessionStorage.removeItem(k);return v}catch(e){return null}};
+  // menu aktif
+  document.querySelectorAll('.menu a:not(.merek)').forEach(function(a){
+    if(a.getAttribute('href').split('?')[0]===location.pathname)a.classList.add('aktif')});
+  // posisi gulir tetap setelah klik favorit / suka
+  var y=ambil('gulir');if(y!==null){document.documentElement.style.scrollBehavior='auto';scrollTo(0,+y);
+    document.documentElement.style.scrollBehavior=''}
+  document.querySelectorAll('form[action="/favorit"],form[action="/nilai"]').forEach(function(f){
+    f.addEventListener('submit',function(){simpan('gulir',scrollY)})});
+  // pemberitahuan singkat
+  var teks={masuk:'Berhasil masuk. Selamat datang!',daftar:'Akun berhasil dibuat. Selamat datang!',keluar:'Kamu sudah keluar.',
+    favorit:'Daftar favorit diperbarui.',nilai:'Penilaianmu tersimpan.',riwayat:'Riwayat dihapus.',data:'Data manhwa tersimpan.'};
+  var m=document.cookie.match(/(?:^|; )info=([a-z]+)/);
+  if(m&&teks[m[1]]){document.cookie='info=; Path=/; Max-Age=0';var t=document.createElement('div');
+    t.className='toast';t.setAttribute('role','status');t.textContent=teks[m[1]];document.body.appendChild(t);
+    setTimeout(function(){t.style.opacity=0},2600);setTimeout(function(){t.remove()},3100)}
+  // lihat / sembunyikan password
+  document.querySelectorAll('.sandi button').forEach(function(b){b.addEventListener('click',function(){
+    var i=b.parentNode.querySelector('input'),lihat=i.type==='password';i.type=lihat?'text':'password';
+    b.textContent=lihat?'Tutup':'Lihat'})});
+  // kekuatan dan kecocokan password saat mendaftar
+  var p=document.getElementById('sandi'),k=document.getElementById('sandi2');
+  if(p&&k){var bar=document.querySelector('.kuat i'),ket=document.getElementById('ket-sandi'),cocok=document.getElementById('ket-sama');
+    var periksa=function(){var v=p.value,n=0;
+      if(v.length>=6)n++;if(v.length>=10)n++;if(/[0-9]/.test(v)&&/[a-zA-Z]/.test(v))n++;if(/[^a-zA-Z0-9]/.test(v))n++;
+      bar.style.width=(v?Math.max(1,n)*25:0)+'%';bar.style.background=n<2?'var(--accent)':n<3?'var(--warn)':'var(--good)';
+      ket.textContent=!v?'Minimal 6 karakter.':v.length<6?'Kurang '+(6-v.length)+' karakter lagi.':
+        'Kekuatan: '+(n<2?'lemah':n<3?'cukup':'kuat');
+      cocok.textContent=!k.value?'':k.value===v?'Password cocok.':'Password belum sama.';
+      cocok.className='petunjuk '+(k.value===v?'baik':'buruk');
+      k.setCustomValidity(k.value&&k.value!==v?'Password belum sama.':'')};
+    p.addEventListener('input',periksa);k.addEventListener('input',periksa)}
+})();
+</script>"""
+
 def halaman(model: ManhwaRecommender, judul: str = "", metode: str = "keduanya",
-            top: int = 5, dengan_form: bool = True) -> str:
-    """Kembalikan satu halaman HTML lengkap."""
+            top: int = 5, dengan_form: bool = True, genre: str = "", status: str = "",
+            nav: str = "", aksi=None) -> str:
+    """Kembalikan satu halaman HTML lengkap.
+
+    nav dan aksi hanya diisi oleh web.py (menu akun, tombol favorit/suka).
+    """
+    saring = (genre, status)
     pilihan = {"keduanya": "Bandingkan keduanya", "cosine": "Cosine Similarity",
                "euclidean": "Euclidean Distance"}
 
@@ -378,19 +553,18 @@ def halaman(model: ManhwaRecommender, judul: str = "", metode: str = "keduanya",
     if dengan_form:
         opsi = "".join(f'<option value="{k}"{" selected" if k == metode else ""}>{v}</option>'
                        for k, v in pilihan.items())
-        daftar = "".join(f'<option value="{escape(t)}">' for t in model.df["title"])
-        populer = "".join(f'<a class="chip" href="{escape(_link(t, metode, top))}">{escape(t)}</a>'
+        populer = "".join(f'<a class="chip" href="{escape(_link(t, metode, top, genre, status))}">{escape(t)}</a>'
                           for t in model.judul_populer(8))
         pencarian = (
             f'<div class="card search"><form method="get" action="/" onsubmit="this.querySelector(\'button\').disabled=true;'
             f'this.querySelector(\'button\').textContent=\'Mencari…\'">'
             f'<div class="f-judul"><label for="judul">Judul manhwa favorit</label><div class="field">{SEARCH_ICON}'
-            f'<input type="text" id="judul" name="judul" list="daftar-judul" placeholder="Ketik judul, misalnya Solo Leveling" '
+            f'<input type="text" id="judul" name="judul" data-saran placeholder="Ketik judul, misalnya Solo Leveling" '
             f'value="{escape(judul)}" autocomplete="off" {"" if judul else "autofocus"}></div></div>'
             f'<div><label for="metode">Metode</label><select id="metode" name="metode">{opsi}</select></div>'
             f'<div><label for="top">Jumlah</label><input type="number" id="top" name="top" min="1" max="20" value="{top}"></div>'
+            f'{_filter(model, genre, status)}'
             f'<button type="submit">Cari rekomendasi</button></form>'
-            f'<datalist id="daftar-judul">{daftar}</datalist>'
             f'<div class="chips">Populer: {populer}</div></div>')
 
     isi = ""
@@ -400,7 +574,7 @@ def halaman(model: ManhwaRecommender, judul: str = "", metode: str = "keduanya",
         idx = model.cari_judul(judul)
         if idx is None:
             saran = model.saran_judul(judul)
-            link = " ".join(f'<a class="chip" href="{escape(_link(s, metode, top))}">{escape(s)}</a>' for s in saran)
+            link = " ".join(f'<a class="chip" href="{escape(_link(s, metode, top, genre, status))}">{escape(s)}</a>' for s in saran)
             isi = (f'<div class="card err"><b>Judul "{escape(judul)}" tidak ditemukan.</b>'
                    + (f'<div class="chips">Mungkin maksud kamu: {link}</div>' if saran else
                       "<div>Coba periksa ejaannya.</div>") + "</div>")
@@ -412,7 +586,7 @@ def halaman(model: ManhwaRecommender, judul: str = "", metode: str = "keduanya",
                    f'<div class="card source"><div class="cover" style="background:{warna}">{escape(_inisial(row["title"]))}</div>'
                    f'<div><h2>{escape(row["title"])}</h2><div class="row pills">{_status(row["status"])}{_pills(g_asal)}</div>'
                    f'<div class="byline">{escape(row["authors"])}</div>'
-                   f'<p>{escape(_potong(row["synopsis"], 380))}</p></div></div>')
+                   f'<p>{escape(_potong(row["synopsis"], 380))}</p>{aksi(idx, "") if aksi else ""}</div></div>')
 
             metodes = ["cosine", "euclidean"] if metode == "keduanya" else [metode]
             legenda = ('<div class="legend card"><b>Cara membaca hasil</b><ul>'
@@ -423,11 +597,11 @@ def halaman(model: ManhwaRecommender, judul: str = "", metode: str = "keduanya",
                        '</ul></div>')
             kesimpulan = ""
             if len(metodes) == 2:
-                _, h_cos = model.rekomendasi(judul, "cosine", top)
-                _, h_euc = model.rekomendasi(judul, "euclidean", top)
+                _, h_cos = model.rekomendasi(judul, "cosine", top, *saring)
+                _, h_euc = model.rekomendasi(judul, "euclidean", top, *saring)
                 t_cos, t_euc = {r.judul for r in h_cos}, {r.judul for r in h_euc}
-                kol_cos, _, gc = _kolom(model, idx, judul, "cosine", top, set(g_asal), t_euc)
-                kol_euc, _, ge = _kolom(model, idx, judul, "euclidean", top, set(g_asal), t_cos)
+                kol_cos, _, gc = _kolom(model, idx, judul, "cosine", top, set(g_asal), t_euc, saring, aksi)
+                kol_euc, _, ge = _kolom(model, idx, judul, "euclidean", top, set(g_asal), t_cos, saring, aksi)
                 kolom = kol_cos + kol_euc
                 sama = [r.judul for r in h_cos if r.judul in t_euc]
                 rc = sum(gc) / len(gc) if gc else 0
@@ -446,9 +620,11 @@ def halaman(model: ManhwaRecommender, judul: str = "", metode: str = "keduanya",
                     + (f": {escape(', '.join(sama))}." if sama else ".")
                     + ' Artikel juga menemukan bahwa pengguna lebih menyukai hasil Cosine (82% responden).</p></div>')
             else:
-                kolom, _, _ = _kolom(model, idx, judul, metodes[0], top, set(g_asal), set())
+                kolom, _, _ = _kolom(model, idx, judul, metodes[0], top, set(g_asal), set(), saring, aksi)
+            if (genre or status) and not model.rekomendasi(judul, metodes[0], 1, *saring)[1]:
+                legenda += '<div class="card err"><b>Tidak ada manhwa yang cocok dengan filter ini.</b></div>'
             isi += (f'<div class="section-title">Rekomendasi untuk kamu</div>{legenda}'
-                    f'{_grafik(model, judul, metodes, top)}'
+                    f'{_grafik(model, judul, metodes, top, saring)}'
                     f'<div class="section-title">Penjelasan tiap rekomendasi</div>'
                     f'<div class="cols{" one" if len(metodes) == 1 else ""}">{kolom}</div>'
                     f"{kesimpulan}{_praproses(model, idx)}")
@@ -459,7 +635,8 @@ def halaman(model: ManhwaRecommender, judul: str = "", metode: str = "keduanya",
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rekomendasi Manhwa</title><style>{CSS}</style></head>
 <body>
-<header class="hero"><div class="wrap">
+{nav}
+<header class="hero{" kecil" if judul.strip() else ""}"><div class="wrap">
 <div class="eyebrow">Sistem rekomendasi · Content-Based Filtering</div>
 <h1>Temukan manhwa yang mirip dengan favoritmu</h1>
 <p>Bandingkan hasil Cosine Similarity dan Euclidean Distance dari judul, genre, sinopsis, dan penulis.</p>
@@ -469,4 +646,4 @@ def halaman(model: ManhwaRecommender, judul: str = "", metode: str = "keduanya",
 </div></header>
 <main class="wrap">{pencarian}{isi}{_istilah()}
 <footer>Berdasarkan artikel Maulana, Rahajoe &amp; Swari (2024), JUSIKOM PRIMA 8(1) · Dataset: crxxom, Kaggle (MyAnimeList)</footer>
-</main></body></html>"""
+</main>{SKRIP}</body></html>"""
