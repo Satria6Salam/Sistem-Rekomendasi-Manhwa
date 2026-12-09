@@ -51,8 +51,9 @@ def buat_embed(judul: str, metode: str) -> discord.Embed:
 
     nama = "Cosine Similarity" if metode == "cosine" else "Euclidean Distance"
     ket = "skor makin besar = makin mirip" if metode == "cosine" else "jarak makin kecil = makin mirip"
+    genre_asal = model.df.at[model.cari_judul(asal), "genres"].replace(",", ", ")
     emb = discord.Embed(title=f"Rekomendasi untuk {asal}",
-                        description=f"Metode: **{nama}** ({ket})",
+                        description=f"Genre: {genre_asal or '-'}\nMetode: **{nama}** ({ket})",
                         color=discord.Color.blurple() if metode == "cosine" else discord.Color.orange())
     for r in hasil:
         emb.add_field(name=f"{r.peringkat}. {r.judul}",
