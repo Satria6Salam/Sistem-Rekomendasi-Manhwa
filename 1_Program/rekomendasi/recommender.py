@@ -188,10 +188,12 @@ class ManhwaRecommender:
 
         if metode == "cosine":
             skor = cosine_similarity(vektor, self.matrix).ravel()
-            urutan = np.argsort(-skor)
+            # skor dibulatkan 12 desimal agar skor yang sama tidak dibedakan oleh galat pembulatan;
+            # skor yang sama diurutkan sesuai urutan dataset
+            urutan = np.argsort(-np.round(skor, 12), kind="stable")
         elif metode == "euclidean":
             skor = euclidean_distances(vektor, self.matrix).ravel()
-            urutan = np.argsort(skor)
+            urutan = np.argsort(np.round(skor, 12), kind="stable")
         else:
             raise ValueError("metode harus 'cosine' atau 'euclidean'")
 

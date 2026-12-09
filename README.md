@@ -6,6 +6,23 @@ Implementasi dari artikel:
 
 Dataset: [Manhwa dataset oleh crxxom (Kaggle)](https://www.kaggle.com/datasets/crxxom/manhwa-dataset), berkas `data/manhwa_mal.csv` (2.943 baris; 2.824 judul setelah judul ganda dibuang).
 
+## Program HTML (versi utama)
+
+Klik dua kali **`Sistem Rekomendasi Manhwa.html`** di folder ini. Program terbuka di browser (Chrome, Edge, atau Firefox) tanpa Python, server, atau internet. Tampilan ditulis dengan HTML dan CSS, perhitungan dengan JavaScript, dan dataset tersimpan di dalam berkas yang sama.
+
+| Menu | Isi |
+| --- | --- |
+| Rekomendasi | Satu judul, beberapa judul, atau deskripsi cerita; Cosine dan Euclidean; saringan; grafik semua hasil; alasan; waktu perhitungan |
+| Dataset | Keterangan dataset, kolom, grafik genre dan status, tabel seluruh data (cari, saring, urutkan, unduh CSV) |
+| Metode | Content-Based Filtering, pra-pemrosesan, rumus, contoh perhitungan manual |
+| Tahapan Sistem | Alur 9 langkah beserta hasil nyata tiap langkah untuk judul pilihan |
+| Analisis Error | Precision@5 dan error rate, MAE dan RMSE, kasus gagal, error per genre, error data, perbandingan metode, frekuensi kata vs TF-IDF, error input, penilaian pengguna |
+| Koleksi Saya | Favorit, riwayat, dan penilaian (tersimpan di browser) |
+| Admin (khusus akun `admin`) | Jalankan uji error, simpan hasilnya di akun admin, bandingkan dengan uji sebelumnya, unduh CSV |
+| Tentang | Identitas kelompok, teknologi, daftar istilah, daftar pustaka |
+
+Versi HTML punya **Daftar** dan **Masuk**. Karena tidak memakai server, akun disimpan di browser itu saja (password diacak dengan SHA-256 dan garam), dan favorit, riwayat, serta penilaian tersimpan per akun. Daftarkan akun dengan username **admin** untuk membuka panel **Admin**: di sana uji error dijalankan dan hasilnya disimpan di akun admin. Hasil uji tim sudah tersimpan sebagai uji pertama (error rate Cosine 23,5%, Euclidean 34,1%; MAE 0,426 dan 0,451). Akun dengan server dan halaman tambah/ubah data ada di versi Python (`JALANKAN WEB.bat`). Hasil rekomendasi kedua versi sama persis.
+
 ## Cara kerja
 
 1. **Gabungkan fitur:** judul + genre + sinopsis + penulis jadi satu teks.
@@ -128,9 +145,11 @@ Perintah di Discord:
 | 2 | The Creator Is on Hiatus | 0,281 | The Golden Age | 12,25 |
 | 3 | The Dungeon Cleaning Life of a Once Genius Hunter | 0,274 | Ascalon | 12,37 |
 | 4 | Limit Breaker | 0,261 | Nine Tales | 12,37 |
-| 5 | Auto Hunting With My Clones | 0,253 | Ilya | 12,41 |
+| 5 | Auto Hunting With My Clones | 0,253 | Die or Like Me | 12,41 |
 
-Pada 100 judul terpopuler, rekomendasi Cosine rata-rata memuat 54,8% genre judul favorit, Euclidean 43,7%. Angka ini hanya indikasi, karena genre juga menjadi fitur.
+Jika dua manhwa punya skor yang sama persis, urutannya mengikuti urutan dataset. Pada contoh ini Die or Like Me, Phalene, I Can't Get!!, dan Ilya berjarak sama (12,41), sehingga yang muncul di peringkat 5 adalah Die or Like Me.
+
+Pada 100 judul terpopuler, rekomendasi Cosine rata-rata memuat 54,8% genre judul favorit, Euclidean 42,2%. Angka ini hanya indikasi, karena genre juga menjadi fitur. Evaluasi lengkap ada di menu Analisis Error pada program HTML.
 
 ## Perbedaan dengan artikel
 
@@ -142,7 +161,8 @@ Pada 100 judul terpopuler, rekomendasi Cosine rata-rata memuat 54,8% genre judul
 
 ```
 Sistem Rekomendasi Manhwa/
-├── JALANKAN WEB.bat      klik dua kali untuk membuka web
+├── Sistem Rekomendasi Manhwa.html   program HTML (klik dua kali)
+├── JALANKAN WEB.bat      versi Python dengan akun dan admin
 ├── README.md             penjelasan ini
 ├── 1_Program/            semua kode
 │   ├── web.py            web (port 8765)
