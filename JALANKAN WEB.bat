@@ -1,5 +1,12 @@
 @echo off
-cd /d "%~dp01_Program"
-echo Menjalankan web... Jangan tutup jendela ini selama web dipakai.
-python web.py
-pause
+setlocal
+set "HTML=%~dp0\1_Program\Sistem Rekomendasi Manhwa.html"
+
+if not exist "%HTML%" (
+    echo File aplikasi tidak ditemukan:
+    echo "%HTML%"
+    pause
+    exit /b 1
+)
+
+start "" "%HTML%"

@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Presentasi Program Sistem Rekomendasi Manhwa</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0c0b19;
+  --panel: #17162a;
+  --panel-2: #211f3a;
+  --ink: #f5f3ff;
+  --muted: #bbb7dc;
+  --line: rgba(210, 204, 255, .18);
+  --purple: #a397ff;
+  --purple-2: #7868f5;
+  --red: #fb8075;
+  --green: #63d4ad;
+  --blue: #82c7ff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(900px 580px at 8% 0%, rgba(119, 90, 237, .20), transparent 68%),
+    radial-gradient(700px 520px at 96% 95%, rgba(221, 80, 100, .13), transparent 66%),
+    var(--bg);
+  font: 16px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+button { font: inherit; }
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; padding: 18px clamp(18px, 4vw, 56px);
+  border-bottom: 1px solid var(--line); color: var(--muted);
+  letter-spacing: .12em; font-size: 12px; font-weight: 800;
+}
+.brand { display: flex; align-items: center; gap: 11px; color: var(--ink); letter-spacing: .02em; font-size: 14px; }
+.brand-mark {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px;
+  background: linear-gradient(140deg, var(--purple-2), var(--red)); color: white; font-size: 16px;
+}
+.deck {
+  width: min(1200px, calc(100vw - 48px));
+  min-height: 0; height: min(740px, calc(100vh - 118px));
+  margin: auto; padding: 24px 0;
+}
+.slide {
+  display: none; position: relative; height: 100%; overflow: auto;
+  padding: clamp(26px, 5vw, 66px);
+  flex-direction: column; justify-content: flex-start; gap: 24px;
+  border: 1px solid var(--line); border-radius: 26px;
+  background: linear-gradient(140deg, rgba(32, 29, 61, .97), rgba(17, 16, 34, .98));
+  box-shadow: 0 34px 90px rgba(0, 0, 0, .38);
+}
+.slide.active { display: flex; animation: appear .24s ease-out; }
+@keyframes appear { from { opacity: .35; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+.slide::after {
+  content: ""; pointer-events: none; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(600px 320px at 100% 0%, rgba(147, 128, 255, .10), transparent 65%);
+}
+.slide > * { position: relative; z-index: 1; }
+.eyebrow { color: var(--purple); letter-spacing: .16em; font-size: 12px; font-weight: 850; text-transform: uppercase; }
+h1, h2, h3, p { margin: 0; }
+h1 { max-width: 900px; font-size: clamp(38px, 6vw, 76px); line-height: 1.04; letter-spacing: -.045em; }
+h1 em { color: var(--purple); font-style: normal; }
+h2 { font-size: clamp(28px, 4vw, 46px); line-height: 1.08; letter-spacing: -.03em; }
+h3 { font-size: 18px; line-height: 1.2; }
+.lead { max-width: 860px; color: var(--muted); font-size: clamp(17px, 2vw, 22px); }
+.small { color: var(--muted); font-size: 14px; }
+.title-layout { min-height: 100%; display: flex; flex-direction: column; justify-content: flex-start; padding-top: clamp(18px, 4vh, 42px); gap: 24px; }
+.title-layout .team { display: flex; flex-wrap: wrap; gap: 10px 24px; color: var(--muted); font-size: 14px; }
+.team span { white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 9px; }
+.chip {
+  padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px;
+  background: rgba(255,255,255,.045); color: var(--muted); font-size: 13px; font-weight: 700;
+}
+.grid2, .grid3, .grid4 { display: grid; gap: 14px; }
+.grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card {
+  min-width: 0; padding: 19px; border: 1px solid var(--line); border-radius: 17px;
+  background: rgba(255,255,255,.045);
+}
+.card p { margin-top: 8px; color: var(--muted); font-size: 14px; }
+.card .num { color: var(--purple); font-size: clamp(29px, 4vw, 44px); font-weight: 850; line-height: 1.1; }
+.card .label { margin-top: 6px; color: var(--muted); font-size: 13px; }
+.callout {
+  padding: 16px 19px; border-left: 4px solid var(--purple); border-radius: 8px 14px 14px 8px;
+  background: rgba(163, 151, 255, .10); color: var(--muted);
+}
+.callout strong { color: var(--ink); }
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; }
+.step { position: relative; padding: 17px 15px; border: 1px solid var(--line); border-radius: 15px; background: var(--panel); }
+.step:not(:last-child)::after {
+  content: "›"; position: absolute; right: -11px; top: 50%; z-index: 2; transform: translateY(-50%);
+  color: var(--purple); font-size: 25px; font-weight: 900;
+}
+.step b { display: block; color: var(--purple); font-size: 12px; letter-spacing: .08em; }
+.step h3 { margin-top: 8px; }
+.step p { margin-top: 6px; color: var(--muted); font-size: 13px; }
+.diagram { display: grid; gap: 12px; justify-items: center; }
+.filebox, .browserbox, .storagebox {
+  width: min(750px, 100%); padding: 17px 20px; border: 1px solid var(--line); border-radius: 16px; text-align: center;
+}
+.filebox { background: rgba(120,104,245,.17); }
+.browserbox { background: rgba(130,199,255,.10); }
+.storagebox { width: min(560px, 100%); background: rgba(99,212,173,.10); }
+.fileparts { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 12px; }
+.fileparts span { padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.18); color: var(--muted); font-size: 13px; }
+.down { color: var(--purple); font-size: 24px; line-height: 1; }
+.slide[aria-label="Slide 4: Arsitektur aplikasi"] { gap: 16px; }
+.slide[aria-label="Slide 4: Arsitektur aplikasi"] .diagram { gap: 7px; }
+.slide[aria-label="Slide 4: Arsitektur aplikasi"] .filebox,
+.slide[aria-label="Slide 4: Arsitektur aplikasi"] .browserbox,
+.slide[aria-label="Slide 4: Arsitektur aplikasi"] .storagebox { padding-top: 12px; padding-bottom: 12px; }
+.slide[aria-label="Slide 4: Arsitektur aplikasi"] .fileparts { margin-top: 7px; }
+.formula { padding: 17px; border-radius: 13px; background: #100f20; color: var(--purple); text-align: center; font: 700 clamp(19px, 2.8vw, 30px)/1.35 ui-monospace, Consolas, monospace; }
+.score { color: var(--green); font-weight: 800; white-space: nowrap; }
+.distance { color: var(--blue); font-weight: 800; white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 12px; font-size: 14px; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+th { color: var(--muted); background: rgba(255,255,255,.05); font-size: 12px; letter-spacing: .07em; text-transform: uppercase; }
+tr:last-child td { border-bottom: 0; }
+.menu-mock { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-radius: 12px; background: #0c0b17; }
+.menu-mock span { padding: 7px 10px; border-radius: 9px; color: var(--muted); background: rgba(255,255,255,.06); font-size: 13px; }
+.menu-mock span:first-child { color: #141124; background: var(--purple); font-weight: 800; }
+.result {
+  display: grid; grid-template-columns: 35px 1fr auto; align-items: center; gap: 12px;
+  padding: 12px 14px; border-bottom: 1px solid var(--line);
+}
+.result:last-child { border-bottom: 0; }
+.rank { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--panel-2); color: var(--purple); font-weight: 800; }
+.result small { display: block; color: var(--muted); }
+.feature-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 24px; }
+.feature { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); }
+.feature b { color: var(--ink); }
+.dot { flex: 0 0 9px; height: 9px; margin-top: 7px; border-radius: 50%; background: var(--purple); }
+.dot.green { background: var(--green); }
+.dot.red { background: var(--red); }
+.command { padding: 13px 15px; border: 1px solid var(--line); border-radius: 10px; background: #0b0a15; color: var(--green); font: 14px ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.refs { display: grid; gap: 10px; color: var(--muted); font-size: 14px; }
+.refs a { color: var(--purple); }
+.controls {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  padding: 0 18px 18px; color: var(--muted); font-size: 13px;
+}
+.controls button {
+  min-width: 88px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--panel); color: var(--ink); cursor: pointer;
+}
+.controls button:hover:not(:disabled) { border-color: var(--purple); }
+.controls button:disabled { opacity: .4; cursor: default; }
+.progress { width: min(190px, 22vw); height: 5px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.12); }
+.progress i { display: block; width: 0; height: 100%; background: var(--purple); transition: width .2s ease; }
+.hint { position: static; color: rgba(220,216,255,.5); font-size: 11px; white-space: nowrap; }
+@media (max-width: 760px) {
+  .topbar { padding: 12px 18px; }
+  .topbar .tagline { display: none; }
+  .deck { width: calc(100vw - 20px); height: calc(100vh - 112px); padding: 10px 0; }
+  .slide { padding: 23px; gap: 17px; border-radius: 18px; }
+  .grid3, .grid4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .grid2 { grid-template-columns: 1fr; }
+  .flow { grid-template-columns: 1fr; }
+  .step:not(:last-child)::after { content: "⌄"; right: 18px; top: auto; bottom: -19px; }
+  .feature-list { grid-template-columns: 1fr; }
+  .controls { gap: 8px; }
+  .controls button { min-width: 66px; padding: 8px; }
+  .progress { width: 14vw; }
+  .hint { display: none; }
+}
+@media (min-width: 761px) and (max-height: 760px) {
+  .deck { height: calc(100vh - 125px); padding: 12px 0; }
+  .slide { padding: 24px 40px; gap: 16px; }
+  .title-layout { padding-top: 8px; gap: 14px; }
+  h1 { font-size: clamp(34px, 4.7vw, 54px); }
+  .lead { font-size: 17px; }
+  .title-layout .team { gap: 8px 18px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">M</span><span>SISTEM REKOMENDASI MANHWA</span></div>
+    <span class="tagline">PRESENTASI PROGRAM · VERSI HTML</span>
+  </header>
+  <main class="deck" id="deck" aria-live="polite">
+    <section class="slide active" aria-label="Slide 1: Judul">
+      <div class="title-layout">
+        <div class="eyebrow">Tugas Kecerdasan Buatan · Semester 5</div>
+        <h1>Menemukan manhwa yang <em>mirip</em> dengan favoritmu</h1>
+        <p class="lead">Content-Based Filtering dengan Cosine Similarity dan Euclidean Distance, dalam satu aplikasi HTML mandiri.</p>
+        <div class="chips"><span class="chip">2.824 judul unik</span><span class="chip">2 metode kemiripan</span><span class="chip">Jalan langsung di browser</span></div>
+        <div class="team">
+          <span>Ahmad Kholishun Ni'am · 240605110208</span>
+          <span>Ivan Ghozali · 240605110185</span>
+          <span>Satria Badrus Salam Al Muhibbin · 240605110201</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Slide 2: Gambaran program">
+      <div class="eyebrow">01 · Gambaran program</div>
+      <h2>Satu file, langsung bisa digunakan</h2>
+      <p class="lead">Masukkan judul, beberapa judul, atau deskripsi cerita. Sistem menyusun rekomendasi berdasarkan isi manhwa.</p>
+      <div class="grid3">
+        <article class="card"><div class="num">01</div><h3>HTML mandiri</h3><p>Tampilan, perhitungan JavaScript, dan dataset berada di satu file.</p></article>
+        <article class="card"><div class="num">02</div><h3>Tanpa server</h3><p>Tidak perlu Python, instalasi pustaka, database, atau koneksi internet untuk memakai aplikasi.</p></article>
+        <article class="card"><div class="num">03</div><h3>Dua metode</h3><p>Bandingkan Cosine Similarity dan Euclidean Distance pada data yang sama.</p></article>
+      </div>
+      <div class="callout"><strong>Tujuan:</strong> membantu pembaca menemukan manhwa dengan cerita dan ciri yang serupa, bukan mengganti penilaian pribadi.</div>
+    </section>
+
+    <section class="slide" aria-label="Slide 3: Dataset">
+      <div class="eyebrow">02 · Dataset</div>
+      <h2>Data manhwa tersimpan di dalam aplikasi</h2>
+      <div class="grid4">
+        <article class="card"><div class="num">2.943</div><div class="label">baris pada dataset</div></article>
+        <article class="card"><div class="num">2.824</div><div class="label">judul unik setelah duplikasi dibuang</div></article>
+        <article class="card"><div class="num">15</div><div class="label">kolom informasi</div></article>
+        <article class="card"><div class="num">13.783</div><div class="label">kata dasar unik</div></article>
+      </div>
+      <div class="grid2">
+        <article class="card"><h3>Fitur utama</h3><p>Judul, genre, sinopsis, dan penulis digabung untuk membentuk representasi teks.</p></article>
+        <article class="card"><h3>Sumber</h3><p>Manhwa Dataset oleh crxxom di Kaggle, bersumber dari MyAnimeList. Dataset tertanam sebagai JSON di HTML.</p></article>
+      </div>
+      <div class="callout">Judul ganda tidak dihitung dua kali. Sinopsis atau penulis yang kosong diperlakukan sebagai teks kosong.</div>
+    </section>
+
+    <section class="slide" aria-label="Slide 4: Arsitektur aplikasi">
+      <div class="eyebrow">03 · Arsitektur saat ini</div>
+      <h2>Satu aplikasi browser, tanpa backend</h2>
+      <div class="diagram">
+        <div class="filebox">
+          <h3>Sistem Rekomendasi Manhwa.html</h3>
+          <div class="fileparts"><span>HTML: antarmuka</span><span>CSS: tampilan responsif</span><span>JavaScript: model dan rekomendasi</span><span>JSON: dataset</span></div>
+        </div>
+        <div class="down">↓</div>
+        <div class="browserbox"><h3>Browser pengguna</h3><p class="small">Menyiapkan model, menghitung skor, menampilkan halaman dan grafik.</p></div>
+        <div class="down">↕</div>
+        <div class="storagebox"><h3>Penyimpanan lokal browser</h3><p class="small">Akun, favorit, riwayat, penilaian, tema, dan hasil uji admin.</p></div>
+      </div>
+      <div class="callout"><strong>Implikasi:</strong> tidak ada sinkronisasi akun atau data antara browser/perangkat.</div>
+    </section>
+
+    <section class="slide" aria-label="Slide 5: Alur algoritma">
+      <div class="eyebrow">04 · Alur rekomendasi</div>
+      <h2>Dari teks menjadi daftar yang dapat dijelaskan</h2>
+      <div class="flow">
+        <article class="step"><b>LANGKAH 1</b><h3>Gabungkan fitur</h3><p>Judul, genre, sinopsis, dan penulis.</p></article>
+        <article class="step"><b>LANGKAH 2</b><h3>Bersihkan teks</h3><p>Case folding, tokenizing, stopword removal, stemming.</p></article>
+        <article class="step"><b>LANGKAH 3</b><h3>Buat vektor</h3><p>Frekuensi kata membentuk bag-of-words.</p></article>
+        <article class="step"><b>LANGKAH 4</b><h3>Hitung kemiripan</h3><p>Cosine, Euclidean, atau keduanya.</p></article>
+        <article class="step"><b>LANGKAH 5</b><h3>Urutkan hasil</h3><p>Tampilkan hasil teratas, kecuali judul masukan.</p></article>
+      </div>
+      <div class="callout">Untuk beberapa judul, sistem menggabungkan vektor masukan. Hasil juga dapat disaring menurut genre dan status.</div>
+    </section>
+
+    <section class="slide" aria-label="Slide 6: Pra-pemrosesan">
+      <div class="eyebrow">05 · Pra-pemrosesan teks</div>
+      <h2>Mengubah deskripsi menjadi kata dasar</h2>
+      <div class="grid4">
+        <article class="card"><div class="num">1</div><h3>Case folding</h3><p>Samakan huruf menjadi kecil dan bersihkan tanda baca.</p></article>
+        <article class="card"><div class="num">2</div><h3>Tokenizing</h3><p>Pecah teks menjadi kata-kata.</p></article>
+        <article class="card"><div class="num">3</div><h3>Stopword</h3><p>Buang kata umum yang kurang membedakan cerita.</p></article>
+        <article class="card"><div class="num">4</div><h3>Stemming</h3><p>Gunakan Porter stemming untuk mencari bentuk dasar kata.</p></article>
+      </div>
+      <div class="formula">"monsters in the gate" → monster · gate</div>
+      <p class="small">Label peran penulis dan keterangan sumber sinopsis dibuang sebelum pembentukan fitur karena bukan bagian isi cerita.</p>
+    </section>
+
+    <section class="slide" aria-label="Slide 7: Metode">
+      <div class="eyebrow">06 · Metode kemiripan</div>
+      <h2>Dua cara membandingkan vektor kata</h2>
+      <div class="grid2">
+        <article class="card">
+          <h3>Cosine Similarity</h3>
+          <div class="formula">cos(A,B) = (A · B) / (||A|| × ||B||)</div>
+          <p>Menilai arah vektor. <span class="score">Skor lebih besar = lebih mirip.</span> Menjadi metode utama.</p>
+        </article>
+        <article class="card">
+          <h3>Euclidean Distance</h3>
+          <div class="formula">d(A,B) = √Σ(Aᵢ − Bᵢ)²</div>
+          <p>Menilai jarak antar-vektor. <span class="distance">Jarak lebih kecil = lebih mirip.</span></p>
+        </article>
+      </div>
+      <div class="callout">Keduanya bisa menghasilkan urutan berbeda karena Cosine membandingkan arah, sedangkan Euclidean menghitung jarak.</div>
+    </section>
+
+    <section class="slide" aria-label="Slide 8: Contoh rekomendasi">
+      <div class="eyebrow">07 · Contoh keluaran</div>
+      <h2>Contoh: Solo Leveling</h2>
+      <p class="lead">Dua metode melihat kemiripan dari sudut yang berbeda.</p>
+      <div class="grid2">
+        <article class="card">
+          <h3>Cosine Similarity</h3>
+          <div class="result"><span class="rank">1</span><strong>Murim Login</strong><span class="score">34,3%</span></div>
+          <div class="result"><span class="rank">2</span><strong>The Creator Is on Hiatus</strong><span class="score">28,1%</span></div>
+          <div class="result"><span class="rank">3</span><strong>The Dungeon Cleaning Life...</strong><span class="score">27,4%</span></div>
+        </article>
+        <article class="card">
+          <h3>Euclidean Distance</h3>
+          <div class="result"><span class="rank">1</span><strong>Parrot Blade</strong><span class="distance">12,04</span></div>
+          <div class="result"><span class="rank">2</span><strong>The Golden Age</strong><span class="distance">12,25</span></div>
+          <div class="result"><span class="rank">3</span><strong>Ascalon</strong><span class="distance">12,37</span></div>
+        </article>
+      </div>
+      <p class="small">Contoh tiga teratas dari dataset tersemat. Pada Euclidean, nilai yang lebih kecil menandakan hasil yang lebih mirip. Aplikasi dapat menampilkan 1-20 hasil.</p>
+    </section>
+
+    <section class="slide" aria-label="Slide 9: Menu aplikasi">
+      <div class="eyebrow">08 · Antarmuka</div>
+      <h2>Menu yang tersedia di aplikasi</h2>
+      <div class="menu-mock" aria-label="Menu aplikasi">
+        <span>Rekomendasi</span><span>Dataset</span><span>Metode</span><span>Tahapan Sistem</span><span>Analisis Error</span><span>Koleksi Saya</span><span>Tentang</span>
+      </div>
+      <div class="grid2">
+        <article class="card"><h3>Pencarian</h3><p>Saran judul, beberapa judul, deskripsi cerita, jumlah hasil, dan saringan.</p></article>
+        <article class="card"><h3>Penjelasan hasil</h3><p>Skor, genre yang sama, kata yang berkontribusi, detail, dan grafik pembanding.</p></article>
+        <article class="card"><h3>Dataset</h3><p>Tabel dapat dicari, disaring, diurutkan, dan diunduh sebagai CSV.</p></article>
+        <article class="card"><h3>Pengalaman</h3><p>Tema terang/gelap, dukungan layar ponsel, favorit, riwayat, dan penilaian.</p></article>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Slide 10: Akun dan penyimpanan">
+      <div class="eyebrow">09 · Akun dan penyimpanan</div>
+      <h2>Data pengguna tinggal di browser</h2>
+      <div class="grid2">
+        <article class="card"><h3>Untuk pengguna</h3><div class="feature-list" style="margin-top:14px">
+          <div class="feature"><i class="dot"></i><span>Daftar dan masuk dengan akun lokal.</span></div>
+          <div class="feature"><i class="dot"></i><span>Simpan favorit dan riwayat per akun.</span></div>
+          <div class="feature"><i class="dot"></i><span>Beri penilaian sesuai/tidak sesuai.</span></div>
+          <div class="feature"><i class="dot"></i><span>Lihat dan unduh riwayat uji admin.</span></div>
+        </div></article>
+        <article class="card"><h3>Panel uji admin</h3><p>Username <strong>admin</strong> membuka fitur untuk menjalankan, menyimpan, membandingkan, dan mengunduh hasil uji error.</p><p>Panel tersebut tidak menambah atau mengubah dataset.</p></article>
+      </div>
+      <div class="callout"><strong>Privasi dan batasan:</strong> data tersimpan di browser/perangkat ini. Menghapus data browser dapat menghapus akun dan koleksi. Ini bukan autentikasi untuk layanan publik.</div>
+    </section>
+
+    <section class="slide" aria-label="Slide 11: Analisis error">
+      <div class="eyebrow">10 · Analisis error</div>
+      <h2>Evaluasi membantu melihat kelemahan model</h2>
+      <div class="feature-list">
+        <div class="feature"><i class="dot green"></i><span><b>Precision@5 dan error rate</b><br>Relevansi diperkirakan dari genre yang sama.</span></div>
+        <div class="feature"><i class="dot"></i><span><b>MAE dan RMSE</b><br>Membandingkan skor pada manhwa yang sama.</span></div>
+        <div class="feature"><i class="dot red"></i><span><b>Kasus gagal dan kualitas data</b><br>Meninjau genre, teks pendek, dan sinopsis kosong.</span></div>
+        <div class="feature"><i class="dot"></i><span><b>TF-IDF dan masukan</b><br>Membandingkan pembobotan dan pencocokan judul.</span></div>
+        <div class="feature"><i class="dot green"></i><span><b>Penilaian pengguna</b><br>Rekap suka/tidak suka dari akun di browser ini.</span></div>
+        <div class="feature"><i class="dot red"></i><span><b>Interpretasi hati-hati</b><br>Genre dan skor bukan ukuran langsung kepuasan pembaca.</span></div>
+      </div>
+      <div class="callout">Metrik bersifat diagnostik. Penilaian pembaca sungguhan tetap diperlukan untuk menilai manfaat rekomendasi.</div>
+    </section>
+
+    <section class="slide" aria-label="Slide 12: Cara menjalankan">
+      <div class="eyebrow">11 · Menjalankan aplikasi</div>
+      <h2>Buka HTML, lalu mulai mencari</h2>
+      <div class="grid2">
+        <article class="card"><h3>File Explorer</h3><p>Buka folder 1_Program dan klik dua kali file aplikasi.</p><div class="command">Sistem Rekomendasi Manhwa.html</div></article>
+        <article class="card"><h3>VS Code · PowerShell</h3><p>Dari terminal di folder proyek, jalankan:</p><div class="command">Start-Process ".\1_Program\Sistem Rekomendasi Manhwa.html"</div></article>
+      </div>
+      <div class="callout"><strong>Cara cepat:</strong> klik dua kali JALANKAN WEB.bat di folder utama. <strong>Berhenti:</strong> tutup tab atau jendela browser.</div>
+      <div class="chips"><span class="chip">Tanpa pip install</span><span class="chip">Tanpa server lokal</span><span class="chip">Tidak perlu internet</span></div>
+    </section>
+
+    <section class="slide" aria-label="Slide 13: Batasan dan kesimpulan">
+      <div class="eyebrow">12 · Kesimpulan</div>
+      <h2>Rekomendasi yang transparan dan mudah dicoba</h2>
+      <div class="grid3">
+        <article class="card"><h3>Fungsi</h3><p>Bandingkan manhwa dari teks dan jelajahi alasan rekomendasi dengan dua metode.</p></article>
+        <article class="card"><h3>Batas model</h3><p>Riwayat dan rating tidak melatih ulang model; genre yang sama hanya acuan evaluasi.</p></article>
+        <article class="card"><h3>Batas aplikasi</h3><p>Akun lokal tidak tersinkron dan dataset tidak diedit dari aplikasi.</p></article>
+      </div>
+      <div class="callout"><strong>Inti:</strong> satu file HTML mandiri, berjalan di browser, dengan metode dan proses yang dapat dipelajari pengguna.</div>
+      <h2 style="margin-top:4px">Terima kasih</h2>
+      <p class="small">Acuan: Maulana, Rahajoe, &amp; Swari (2024), JUSIKOM PRIMA 8(1); dataset Manhwa oleh crxxom, Kaggle.</p>
+    </section>
+  </main>
+  <nav class="controls" aria-label="Kontrol presentasi">
+    <button id="prev" type="button" aria-label="Slide sebelumnya">← Sebelumnya</button>
+    <span id="counter">1 / 13</span>
+    <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+    <button id="next" type="button" aria-label="Slide berikutnya">Berikutnya →</button>
+    <span class="hint">←/→ atau Space</span>
+  </nav>
+</div>
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const previous = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  let current = 0;
+
+  function show(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === current);
+      slide.setAttribute('aria-hidden', String(i !== current));
+      if (i === current) slide.scrollTop = 0;
+    });
+    counter.textContent = `${current + 1} / ${slides.length}`;
+    progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+    previous.disabled = current === 0;
+    next.disabled = current === slides.length - 1;
+    history.replaceState(null, '', `#slide-${current + 1}`);
+  }
+
+  previous.addEventListener('click', () => show(current - 1));
+  next.addEventListener('click', () => show(current + 1));
+  document.addEventListener('keydown', event => {
+    if (['ArrowRight', 'PageDown', ' '].includes(event.key)) {
+      event.preventDefault();
+      show(current + 1);
+    } else if (['ArrowLeft', 'PageUp'].includes(event.key)) {
+      event.preventDefault();
+      show(current - 1);
+    } else if (event.key === 'Home') {
+      show(0);
+    } else if (event.key === 'End') {
+      show(slides.length - 1);
+    }
+  });
+  const initial = Number(location.hash.match(/^#slide-(\d+)$/)?.[1] || 1) - 1;
+  show(initial);
+})();
+</script>
+</body>
+</html>
