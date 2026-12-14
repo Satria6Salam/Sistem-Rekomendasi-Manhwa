@@ -1795,7 +1795,20 @@ function penilaianPengguna() {
    ===================================================================== */
 function halamanKoleksi() {
   const u = Akun.aktif();
-  if (!u) { location.replace('#/masuk?lanjut=' + encodeURIComponent('#/koleksi')); return; }
+  if (!u) {
+    $('#hero').innerHTML = heroHalaman('Koleksi pribadi', 'Koleksi Saya', 'Favorit dan riwayat disimpan terpisah untuk setiap akun di browser ini.');
+    $('#isi').innerHTML = `<div class="halaman angkat"><div class="card pad">
+      <h2>Masuk untuk membuka koleksimu</h2>
+      <p>Halaman ini tidak mengharuskanmu masuk untuk memakai rekomendasi. Masuk atau buat akun jika ingin menyimpan dan melihat favorit serta riwayat pencarian.</p>
+      <div class="aksi">
+        <a class="btn on" href="#/masuk?lanjut=%23%2Fkoleksi">Masuk</a>
+        <a class="btn" href="#/daftar?lanjut=%23%2Fkoleksi">Buat akun</a>
+        <a class="btn" href="#/rekomendasi">Lanjutkan tanpa akun</a>
+      </div>
+      <p class="kecil muted" style="margin-top:14px">Data koleksi hanya tersimpan di browser dan perangkat ini.</p>
+    </div></div>`;
+    return;
+  }
   $('#hero').innerHTML = heroHalaman('Akun ' + esc(u.nama), 'Koleksi Saya', 'Favorit dan riwayat pencarianmu.');
   const fav = Koleksi.fav().map(t => M.daftar.findIndex(m => m.title === t)).filter(i => i >= 0), riw = Koleksi.riwayat();
   const q = fav.slice(0, 5).map(i => 'judul=' + encodeURIComponent(M.daftar[i].title)).join('&');
@@ -1978,6 +1991,7 @@ const tujuanAman = t => (t && /^#\/[a-z]/.test(t) && !/^#\/(masuk|daftar)/.test(
 function halamanAkun(p, jenis) {
   const daftar = jenis === 'daftar', lanjut = p.get('lanjut') || '';
   if (Akun.aktif()) { location.replace(tujuanAman(lanjut)); return; }
+  const tanpaAkun = /^#\/(koleksi|admin)(?:\?|$)/.test(tujuanAman(lanjut)) ? '#/rekomendasi' : tujuanAman(lanjut);
   $('#hero').innerHTML = heroHalaman('Akun', daftar ? 'Buat akun' : 'Masuk', 'Simpan favorit, riwayat pencarian, dan penilaianmu.');
   const q = lanjut ? '?lanjut=' + encodeURIComponent(lanjut) : '';
   const sandi = (id, label, isian) => `<div><label for="${id}">${label}</label><div class="sandi"><input type="password" id="${id}" required autocomplete="${isian}"${daftar ? ' minlength="6"' : ''}><button type="button" data-lihat>Lihat</button></div>`;
@@ -1992,8 +2006,8 @@ function halamanAkun(p, jenis) {
         ${daftar ? sandi('sandi2', 'Ulangi password', 'new-password') + '<div class="petunjuk" id="ket-sama"></div></div>' : ''}
         <label class="cek"><input type="checkbox" id="ingat"> Tetap masuk di browser ini</label>
         <button type="submit" class="tombol-utama">${daftar ? 'Buat akun' : 'Masuk'}</button></form>
-      <p class="kecil muted" style="margin-top:14px">Akun disimpan di browser ini saja dan password disimpan dalam bentuk teracak (SHA-256 dengan garam). Akun dengan username <b>admin</b> menjadi admin yang dapat menjalankan dan menyimpan uji error. Penambahan dan pengubahan data manhwa tersedia di versi Python.</p>
-      <p class="kecil"><a href="${esc(tujuanAman(lanjut))}">Lanjut tanpa akun</a></p></div></div></div>`;
+      <p class="kecil muted" style="margin-top:14px">Akun disimpan di browser ini saja dan password disimpan dalam bentuk teracak (SHA-256 dengan garam). Akun dengan username <b>admin</b> menjadi admin yang dapat menjalankan dan menyimpan uji error. Dataset pada versi ini tertanam di aplikasi dan tidak dapat ditambah atau diubah lewat menu.</p>
+      <p class="kecil"><a href="${esc(tanpaAkun)}">Lanjut tanpa akun</a></p></div></div></div>`;
   $$('[data-lihat]').forEach(b => b.addEventListener('click', () => {
     const i = b.parentNode.querySelector('input'), lihat = i.type === 'password'; i.type = lihat ? 'text' : 'password'; b.textContent = lihat ? 'Tutup' : 'Lihat';
   }));
